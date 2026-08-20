@@ -1,6 +1,7 @@
 # 01 — 架构与插件系统
 
 > 版本锚点：commit `99f6f02fecdb7dff40c3fbc9470f5907c29f74ca`（2026-08-17，dsh-v0.1.0-rc.7，developer preview）。
+>
 > 证据格式：`路径:行号`。本节基于只读源码调研（子代理报告 + 主代理复核），未经运行时修改验证。
 
 ## 1. monorepo 布局
@@ -31,9 +32,7 @@
 
 ## 2. Cordis
 
-**来源与版本**：vendored 在 `vendor/{cordis,loader,include,group,cosmokit,schemastery,timer,hmr,logger-console}`。
-`vendor/README.md:17` 记录 `@deepseek-ai/cordis` 上游快照 `4.0.0-rc.7`、commit `56b3d4f…`。
-本地修改共 18 条（`vendor/README.md:29-50`）。同步流程见 `vendor/README.md:52-60`。
+**来源与版本**：vendored 在 `vendor/{cordis,loader,include,group,cosmokit,schemastery,timer,hmr,logger-console}`。`vendor/README.md:17` 记录 `@deepseek-ai/cordis` 上游快照 `4.0.0-rc.7`、commit `56b3d4f…`。本地修改共 18 条（`vendor/README.md:29-50`）。同步流程见 `vendor/README.md:52-60`。
 
 **文档与实现不一致**：`vendor/README.md:17` 记 cordis 版本 `4.0.0-rc.7`，但 `vendor/cordis/package.json:4` 实际为 `"version": "4.0.1"`。
 

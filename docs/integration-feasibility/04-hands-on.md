@@ -1,6 +1,7 @@
 # 04 — 实测记录（hands-on）
 
 > 全部命令在本机 Windows 10、Node v24.13.0、pnpm 11.7.0 上执行，commit `99f6f02fecdb7dff40c3fbc9470f5907c29f74ca`（dsh-v0.1.0-rc.7）。
+>
 > 所有「原始输出」为命令实际返回，未作改动；含中文的输出偶见控制台编码显示为 `?` 或乱码，这是 Windows PowerShell 控制台的显示/发送编码问题（见 4.3 节实测结论），不是 dsh 的问题。
 
 ## 4.1 构建
@@ -28,8 +29,8 @@ listen EADDRINUSE: address already in use 127.0.0.1:3080
 ```
 
 即：本会话所依附的 DeepSeek Harness Web GUI 自身就是一个跑在 3080 的 dsh web 实例。
-后续 API 实测对象为该宿主实例（等价于「抓 Web UI 与后端的实际通信」）；
-另起 `--port 3099` 自托管实例验证独立部署形态（见 4.6）。
+
+后续 API 实测对象为该宿主实例（等价于「抓 Web UI 与后端的实际通信」）；另起 `--port 3099` 自托管实例验证独立部署形态（见 4.6）。
 
 ## 4.3 HTTP API 实测（外部进程直连，无鉴权）
 
@@ -98,6 +99,7 @@ HTTP 200  text/html; charset=utf-8  LEN=12357
 ## 4.4 流式事件序列实录（WS `/api/events.mux`）
 
 用 Node 24 全局 WebSocket 从外部进程订阅（脚本 `tmp/ws-capture.mjs`，过滤 sessionId 后打印 JSONL）。
+
 一轮完整交互（turn 2）的真实帧序列（节选，`→` 后为 payload 要点）：
 
 ```
@@ -132,8 +134,7 @@ HTTP 200  text/html; charset=utf-8  LEN=12357
 
 ## 4.5 推荐途径实测：SDK JSON-RPC stdio
 
-脚本 `tmp/sdk-drive.mjs`：import 构建产物 `packages/sdk/client/lib/index.js` 的 `DeepSeekHarness`，
-spawn `dsh-jsonrpc-agent`（源码启动），env 指向 mock LLM，`DSH_SESSION_ROOT=tmp/sdk-sessions` 隔离会话存储。输出：
+脚本 `tmp/sdk-drive.mjs`：import 构建产物 `packages/sdk/client/lib/index.js` 的 `DeepSeekHarness`，spawn `dsh-jsonrpc-agent`（源码启动），env 指向 mock LLM，`DSH_SESSION_ROOT=tmp/sdk-sessions` 隔离会话存储。输出：
 
 ```json
 {
@@ -149,6 +150,7 @@ spawn `dsh-jsonrpc-agent`（源码启动），env 指向 mock LLM，`DSH_SESSION
 ```
 
 **结论**：外部 Node 服务用 TS SDK 驱动子进程 agent，一次调用即拿到完整回复；完成信号 = `session.status: idle`（SDK 内部用其终止等待，`packages/sdk/client/src/api.ts:180-182`）。
+
 24s 耗时主要为子进程冷启动（tsx + loader 树），长驻后可摊销。
 
 ## 4.6 自托管 web 实例（3099 + mock LLM）
@@ -158,9 +160,10 @@ $env:DEEPSEEK_API_KEY='mock-key-123'; $env:DEEPSEEK_BASE_URL='http://127.0.0.1:8
 pnpm dsh web --port 3099
 ```
 
-冷启动约 60s 后打印 `dsh web: http://127.0.0.1:3099`。
-随后 create/prompt/history 全闭环：`turnEnd=completed turn=1`、27 个事件、最终文本为 mock 回复。
+冷启动约 60s 后打印 `dsh web: http://127.0.0.1:3099`。随后 create/prompt/history 全闭环：`turnEnd=completed turn=1`、27 个事件、最终文本为 mock 回复。
+
 与 3080 实例共享同一 `DSH_HOME`（`C:\Users\daydreamer\.dsh`）存储——session.list 可见同一批会话。
+
 **推论**：多实例共享存储是默认行为；隔离需各自设置独立 `DSH_HOME`（或按 config 定制存储根）。
 
 ## 4.7 自定义插件实测
@@ -180,8 +183,7 @@ pnpm dsh web --port 3099
 [feas-plugin] turn/end turn=1 reason=completed
 ```
 
-改动量：1 个插件文件 + 1 行配置。踩坑实录：`name: !!js new URL(…).href` 会因 loader 得到 URL 对象而非字符串报
-`name.startsWith is not a function`（`vendor/loader/src/config/tree.ts:146`），字面量 file URL 字符串可解决。
+改动量：1 个插件文件 + 1 行配置。踩坑实录：`name: !!js new URL(…).href` 会因 loader 得到 URL 对象而非字符串报`name.startsWith is not a function`（`vendor/loader/src/config/tree.ts:146`），字面量 file URL 字符串可解决。
 
 ## 4.8 并发实测
 

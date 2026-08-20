@@ -1,6 +1,7 @@
 # 07 — 附录：证据索引
 
 > 结论 → 源码位置的检索表。全部路径相对仓库根 `C:\Users\daydreamer\Desktop\deepseek-harness`，锚点 commit `99f6f02f`。
+>
 > 「实测」= 阶段 4 真实运行验证（细节见 04-hands-on.md）；其余为只读源码调研。
 
 ## A. 对外集成入口

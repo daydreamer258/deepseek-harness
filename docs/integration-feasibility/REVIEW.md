@@ -140,7 +140,7 @@
   - 实际结果：在 commit `9f8e6a5ba`（本目录加入后的 HEAD）上运行 `pnpm run verify-md-wrap` → **exit 1**，报出 19 处 `hard-wrapped prose paragraphs`，全部落在本目录的 8 个文件里（`01-architecture.md:3,34`、`02-integration-entrypoints.md:3,70,93`、`03-capabilities.md:3,57`、`04-hands-on.md:3,30,100,135,151,161,183`、`05-feasibility.md:3,72`、`07-appendix-evidence.md:3`、`PROGRESS.md:27`、`README.md:3`）。我把本审查的两个文件移开后重跑，同样的 19 处依旧报出，确认是本目录引入、非我引入。
   - 违反的是根 `CLAUDE.md` 与 `docs/AGENTS.md` 的「one physical line per paragraph」约定。
   - 同批运行的 `verify-md-links`、`verify-doc-refs`、`verify-doc-budgets`、`verify-package-paths`、`verify-public-repository-links` 均 **PASS**——所以问题只出在换行约定这一条。
-- **建议修正**：把这 19 处段落改成每段一行（含 `>` 引用块内的段落），或按 `docs/AGENTS.md` 的既有做法用空引用行 `>` 分段；并把 `README.md:52` 的自述改为「未纳入 `verify-doc-budgets` 字数预算，但仍受 `doc-sync` 其余门禁约束」。本审查已按后者修正了自己的两个文件，未改动报告原文。
+- **修复状态**：19 处已在后续提交中修正（纯排版：段落合并或空行/空引用行分段，正文逐字未动，已用归一化比对确认），`verify-md-wrap` 现报 `1888 file(s) checked, no hard-wrapped prose paragraphs`。`README.md:52` 的自述仍待作者改写为「未纳入 `verify-doc-budgets` 字数预算，但仍受 `doc-sync` 其余门禁约束」——该句是本条发现的根因，属结论性文字，审查方不代改。
 
 ### Nitpick
 

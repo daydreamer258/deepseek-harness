@@ -1,7 +1,9 @@
 # 02 — 对外集成入口（全部途径查证与排序）
 
 > 问题：一个外部 Node.js 服务想调用 dsh 的能力，有哪些途径？
+>
 > 全局前提：`README.md:11` 原文 `DeepSeek Harness is currently in _developer preview_ and is iterating rapidly. THERE WILL BE COMPATIBILITY-BREAKING CHANGES.`——本文列出的所有导出名/路由名/配置字段在首个 tagged release 前无兼容性承诺。
+>
 > 证据格式 `路径:行号`；「实测」标注 = 阶段 4 真实跑通。
 
 ## 途径总表与排序
@@ -68,7 +70,9 @@ export type { ContentBlock, DeepSeekHarnessOptions, HarnessClientOptions, Harnes
 ## 3. headless 模式（存在；一次性子进程，非常驻）
 
 `--profile headless` = `['@deepseek-ai/dsh-base','@deepseek-ai/dsh-headless']`（`packages/boot/app-boot/src/profile.ts:114-117`）。runner（`packages/bundle/headless/src/index.ts`）：`inject=['agentDefaultModel','agents','sessions']`（:28），`Config{task}`（:36-38），`run()` 关键行为：`agent.followup(userMessage)`（:122-125）→ `io.stdout.write(outcome.text + '\n')`（:129）→ 退出码 `completed→0` 否则 `1`（:133）。多词 task 自动 join 空格（`src/startup.ts:52`）。无 `--json`、无结构化输出。
+
 **实测**：`pnpm dsh --profile headless "Reply with exactly: PONG"` → stdout 输出回复、exit 0（04-hands-on.md 4.9）。
+
 稳定性：公开 CLI 行为，输出格式无 schema。
 
 ## 4. ACP（存在；stdio JSON-RPC，可作子进程驱动）
@@ -90,8 +94,7 @@ launcher（`apps/cli/src/args.ts`）：`--profile`、可重复 `--patch`、`--du
 
 ## 7. 直接 import 成库（可行但需自组 Cordis）
 
-所有包 ESM（`"type":"module"`）。除 SDK client 外，其余是 Cordis 插件/服务，须 `boot`（`@deepseek-ai/dsh-app-boot`）或手工 `ctx.plugin(...)` 组装，无单函数「import 即用」入口。最接近程序化 API 的：
-`@deepseek-ai/dsh-host-apiproxy` 的 `createApiProxy`/`toFetchHandler`/`InProcessApiClient`（`packages/host/apiproxy/src/index.ts:25-31`；`toFetchHandler(api).fetch(Request)` 映射为纯 fetch，`fetch/handler.ts:243`）+ `@deepseek-ai/dsh-api-gateway` 的 `TypertGatewayService`（`packages/api/gateway/src/index.ts:90`）。Agent 工厂形态：`agents.create({ sessionId, meta:{cwd}, agentOptions:{provider,model} })`（`packages/bundle/headless/src/index.ts:111-119`、`packages/sdk/server/src/server.ts:223-231`）。稳定性：内部实现细节。
+所有包 ESM（`"type":"module"`）。除 SDK client 外，其余是 Cordis 插件/服务，须 `boot`（`@deepseek-ai/dsh-app-boot`）或手工 `ctx.plugin(...)` 组装，无单函数「import 即用」入口。最接近程序化 API 的：`@deepseek-ai/dsh-host-apiproxy` 的 `createApiProxy`/`toFetchHandler`/`InProcessApiClient`（`packages/host/apiproxy/src/index.ts:25-31`；`toFetchHandler(api).fetch(Request)` 映射为纯 fetch，`fetch/handler.ts:243`）+ `@deepseek-ai/dsh-api-gateway` 的 `TypertGatewayService`（`packages/api/gateway/src/index.ts:90`）。Agent 工厂形态：`agents.create({ sessionId, meta:{cwd}, agentOptions:{provider,model} })`（`packages/bundle/headless/src/index.ts:111-119`、`packages/sdk/server/src/server.ts:223-231`）。稳定性：内部实现细节。
 
 ## 8. 写插件（官方主要扩展路径，非调用路径）
 

@@ -1,6 +1,7 @@
 # 03 — 能力清单
 
 > 结论依据为只读源码调研 + 阶段 4 实测；证据格式 `路径:行号`。
+>
 > 「外部可达性」= 外部服务能不能用、经哪条途径用（HTTP/WS、ACP stdio、SDK stdio、CLI、插件扩展点、仅内部）。
 
 ## 3.1 总表
@@ -55,8 +56,11 @@
 ## 3.3 注册与白名单（最小写法）
 
 `ToolDefinition`（`packages/core/tools/src/index.ts:222-288`）要求 `output`（schema+render）、`execute(args, exec)`；可选 `timeoutMs`、`presentCall/presentResult`。
+
 `defineTool(options)`（`src/schema.ts:545`）生成定义，然后 `ctx.tools.register(defineTool({...}))`（返回反注册器，`index.ts:1037`）。
+
 白名单：`ctx.tools.restrict({allow: [...], deny: [...]})`（`index.ts:1071,680-685`），需 scoped context（agent.ctx），空 filter/未知名抛错。
+
 最小示例原样见 `packages/interaction/tool-ask-user/src/index.ts:20-100`。
 
 ## 3.4 完成信号（结论汇总，最重要）

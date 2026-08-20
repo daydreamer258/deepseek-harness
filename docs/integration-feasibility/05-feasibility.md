@@ -1,7 +1,7 @@
 # 05 — 可行性论证与集成方案
 
-> 服务背景（用户给定）：Node.js/TypeScript 常驻后端、对外 HTTP、容器化多实例；
-> 关注会话管理、流式输出、完成信号、并发隔离、权限管控、鉴权；多租户与自定义工具待定。
+> 服务背景（用户给定）：Node.js/TypeScript 常驻后端、对外 HTTP、容器化多实例；关注会话管理、流式输出、完成信号、并发隔离、权限管控、鉴权；多租户与自定义工具待定。
+>
 > 证据以源码 `路径:行号` 与 04-hands-on.md 实测为准。
 
 ## 5.1 需求对齐（逐条）
@@ -70,7 +70,9 @@ const result = await runtime.run(text, {
 ```
 
 **部署形态**：容器 Node ≥24；镜像内 = 你的服务 + dsh 运行时产物（本仓库 `pnpm install && pnpm run build` 后的 `lib/` 产物或发布后的 npm 包）+ 一份 cordis.yml；端口只开你自己的服务端口（dsh 子进程无网络面）；凭据经 env/secret 注入；每租户（或每工作区）一个运行时实例 + 独立 `DSH_SESSION_ROOT`。
+
 **并发**：同一运行时多会话并发（实测成立）；跨租户 = 多运行时。
+
 **失败处理**：请求超时用 `requestTimeoutMs`；子进程崩溃 → `TransportClosedError`（`client.ts:38-44`）→ 服务层重试/重建；会话恢复 = 同 sessionId 再次 prompt（持久化回放，`SessionStore.fork`/resume 语义）；进程级超时用你自己服务的看门狗（dsh turn 无全局超时，工具超时靠 `timeoutMs` 声明，`core/tools/src/index.ts:255`）。
 
 ### 方案 B（备选）：Web `/api` 复用（仅当需要复用已运行的 dsh Web 会话）

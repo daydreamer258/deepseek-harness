@@ -1,7 +1,9 @@
 # DeepSeek Harness 接入可行性分析（docs/integration-feasibility）
 
 > **版本锚点**：commit `99f6f02fecdb7dff40c3fbc9470f5907c29f74ca`（2026-08-17 19:03:17 +0800，分支 `master`，`git describe` = dsh-v0.1.0-rc.7）。
+>
 > dsh 处于 developer preview（`README.md:11` 明示将有破坏性变更），本报告一切结论锚定上述 commit。
+>
 > 生成方式：只读源码调研（4 个子代理并行 + 主代理逐项复核）+ 真实运行实测；未修改仓库任何已有文件。
 
 ## 文档索引

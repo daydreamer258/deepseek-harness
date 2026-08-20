@@ -25,6 +25,7 @@
 ## 产出文件
 
 `docs/integration-feasibility/`：README.md、01-architecture.md、02-integration-entrypoints.md、03-capabilities.md、04-hands-on.md、05-feasibility.md、06-risks.md、07-appendix-evidence.md、PROGRESS.md。
+
 doc-budgets 门禁清单（`scripts/doc-budgets.manifest.json`）仅枚举 9 个具体文件，不含本目录 → 不影响 `verify-doc-budgets`。
 
 ## 实测记录（阶段 4）
